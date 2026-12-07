@@ -1,0 +1,32 @@
+## Outcome
+Get a customer's credit status from the external Credit Bureau API and make it
+available to the loan case through a Data Page.
+
+## Constraints
+- Application / access group: LoanPro:Authors
+- Branch: CreditBureauRest (create if it doesn't exist)
+- Base URL comes from an Application Setting, not hard-coded
+- Follow naming: Connector = CreditBureauConnect, Data Page = D_CreditStatus
+- Do not call the live endpoint while building
+
+## Inputs
+- HTTP method: GET
+- Base URL setting: CreditBureauBaseURL = https://api.creditbureau.example
+- Resource path: /v1/customers/{customerId}/credit
+- Authentication: OAuth 2.0 client credentials (profile: CreditBureauAuth)
+- Applies-to class: MyCo-Loan-Work-Application
+- Request parameter: customerId (from .CustomerID)
+- Response JSON sample:
+  {"customerId":"C123","score":720,"rating":"Good","lastUpdated":"2026-11-30"}
+- Response mapping: score -> .CreditScore, rating -> .CreditRating
+- Data Page: Page structure, Thread scope, parameter CustomerID,
+  reload once per interaction
+- Timeout: 30 seconds
+- Error handling: on 4xx/5xx set .CreditCheckStatus = "Unavailable"
+  and don't fail the case
+
+## Done when
+- Connector, response Data Transform, properties and D_CreditStatus are created in the branch
+- D_CreditStatus[CustomerID:"C123"] maps score and rating to the right properties
+- A simulated 500 response sets .CreditCheckStatus to "Unavailable"
+- You list every rule you created by its rule key and report any warnings
